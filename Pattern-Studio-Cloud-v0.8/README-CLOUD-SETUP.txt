@@ -25,3 +25,11 @@ IMPORTANT
 - This first integration does not yet automatically merge simultaneous edits or
   synchronize changes while offline. The existing local app remains usable.
 - Pattern drafting geometry is still a prototype and needs toile/fit validation.
+
+
+CACHE UPDATE NOTE
+- This package increments the service-worker cache to v2 so browsers can replace
+  the previously cached v0.7 app shell after deployment.
+- The visible app version label is v0.8.
+- After publishing, close the installed app completely and reopen it while online.
+  If needed, clear the website data for this site in Safari/browser settings.
