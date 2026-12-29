@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Pattern Studio | Renaissance Garment Workshop",
+  "short_name": "Pattern Studio",
+  "description": "Offline-capable garment pattern drafting and sewing workshop.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#d8c59a",
+  "theme_color": "#d8c59a",
+  "icons": [
+    {"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}
