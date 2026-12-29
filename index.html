@@ -59,6 +59,24 @@ h2{font-family:Georgia,'Times New Roman',serif;font-variant:small-caps;letter-sp
 </style></head>
 <body>
 <header><div><h1>Pattern Studio <small>· Garment CAD workspace</small></h1><div class="muted">Draft · adjust · construct · print  <span style="color:var(--accent)">VERSION 0.7</span></div></div><div class="row" style="flex:0 0 auto"><button id="saveBtn">Save project as PDF</button><button id="loadBtn">Import project</button><button class="primary" id="svgBtn">Export SVG</button><button class="primary" id="printBtn">Print pattern</button></div></header>
+<section id="cloudPanel" aria-label="Pattern Studio account and cloud projects" style="padding:12px 16px;background:#ead9b6;border-bottom:1px solid #b69b6d;color:#382b1e">
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  <strong>Designer account</strong>
+  <span id="accountStatus" role="status" style="font-size:12px;color:#78664b">Not connected</span>
+  <span style="flex:1"></span>
+  <button id="cloudSaveBtn" type="button">Save project to cloud</button>
+  <button id="cloudLoadBtn" type="button">Load latest cloud project</button>
+ </div>
+ <div id="authControls" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px">
+  <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address" style="max-width:240px">
+  <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)" aria-label="Password" style="max-width:260px">
+  <button id="signInBtn" type="button">Sign in</button>
+  <button id="signUpBtn" type="button">Create account</button>
+  <button id="signOutBtn" type="button" hidden>Sign out</button>
+ </div>
+ <p style="font-size:11px;margin:7px 0 0;color:#78664b">Cloud saving is available when signed in and online. Your existing local drafting workflow remains available. Use a unique password and verify your email if Supabase asks.</p>
+</section>
+
 <div class="app">
 <aside><h2>Garment library</h2><label class="muted">Category</label><select id="category" style="width:100%;margin:5px 0 10px"></select><label class="muted">Pattern style</label><select id="style" style="width:100%;margin:5px 0 10px"></select><div class="section"><h2>Measurements</h2><div class="row"><label class="muted">Units <select id="units" style="width:100%"><option value="in">Inches</option><option value="cm">Centimetres</option></select></label><label class="muted">Seam allowance <input id="sa" type="number" min="0" step="0.0625" value="0.5"></label></div><div id="measurements"></div><button class="primary" id="draftBtn" style="width:100%;margin-top:10px">Generate / update pattern</button></div><div class="section"><h2>Pattern pieces</h2><div id="pieces" class="piece-list"></div></div><div class="section"><h2>Drafting status</h2><div class="warning">Prototype drafting blocks. Geometry is not yet fit-validated or production-certified. Always sew and assess a toile before using final fabric.</div></div><div class="section"><h2>Project notes</h2><div class="note">Generated blocks are editable starting drafts. Test in inexpensive fabric, verify body ease and seam lengths, and make a toile before cutting final fabric.</div></div></aside>
 <main class="workspace"><div class="toolbar"><button id="fitBtn">Fit view</button><button id="gridBtn">Toggle grid</button><button id="duplicateBtn">Duplicate piece</button><button id="grainBtn">Grainlines</button><button id="notchBtn">Notches</button><button id="saBtn">Seam allowance</button><span class="muted" id="selectionLabel">Select a pattern piece to edit</span></div><div class="canvas-wrap" id="canvasWrap"><svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" aria-label="Pattern drafting workspace"></svg></div><div class="status" id="status">Ready. Choose a garment category and generate a draft.</div></main>
@@ -143,9 +161,24 @@ function print(){let source=$('stage').cloneNode(true),scale=+$('printScale').va
  .status{position:sticky;bottom:0;z-index:5}
 }
 @media(min-width:701px) and (max-width:950px){.app{grid-template-columns:240px minmax(0,1fr)}aside.right{display:block;grid-column:1/-1;border:0;border-top:1px solid #b69b6d;max-height:420px}}
-</style></head><body>${pages.join('')}<script>window.onload=()=>window.print()<\/script></body></html>`);win.document.close();$('status').textContent=`Prepared ${pages.length} tiled letter pages at ${Math.round(scale*100)}% scale. Print at Actual Size; disable Fit to page.`;}
+</style></head><body>${pages.join('')}<script>window.onload=()=>window.print()<\/script><script type="module" src="./cloud.js"></script>\n</body></html>`);win.document.close();$('status').textContent=`Prepared ${pages.length} tiled letter pages at ${Math.round(scale*100)}% scale. Print at Actual Size; disable Fit to page.`;}
 $('category').onchange=fillStyles;$('style').onchange=renderSewingGuide;$('draftBtn').onclick=generate;$('units').onchange=()=>{makeMeasurements();$('sa').value=unit()==='cm'?(+$('sa').value*2.54).toFixed(2):(+$('sa').value/2.54).toFixed(3);render();};$('sa').onchange=render;$('fitBtn').onclick=()=>{let s=$('stage');s.setAttribute('width','100%');s.setAttribute('height','100%');};$('gridBtn').onclick=()=>{showGrid=!showGrid;render()};$('duplicateBtn').onclick=()=>{if(selected<0||!pieces[selected])return;let cp=JSON.parse(JSON.stringify(pieces[selected]));cp.name+=' copy';cp.offsetX+=24;cp.offsetY+=24;pieces.splice(selected+1,0,cp);selected++;render();selectPiece(selected);$('status').textContent='Piece duplicated. Rename it in the project data or adjust its dimensions.'};$('grainBtn').onclick=()=>{showGrain=!showGrain;render()};$('notchBtn').onclick=()=>{showNotches=!showNotches;render()};$('saBtn').onclick=()=>{showSA=!showSA;render()};$('svgBtn').onclick=exportSVG;$('printBtn').onclick=print;$('saveBtn').onclick=()=>{print();$('status').textContent='PDF dossier prepared. In the print window, choose “Save as PDF” as the destination. The PDF includes project measurements, fabric and notion suggestions, sewing instructions, and tiled pattern pages.'};$('loadBtn').onclick=()=>{let i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{let f=i.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);$('category').value=d.category;fillStyles();$('style').value=d.style;$('units').value=d.units;measures=d.measures;pieces=d.pieces;makeMeasurements();selected=0;render();}catch(e){alert('Could not read this Pattern Studio project.')}};r.readAsText(f)};i.click()};
 document.addEventListener('pointermove',e=>{if(!drag)return;let p=pieces[drag.i];p.offsetX=drag.ox+(e.clientX-drag.startX);p.offsetY=drag.oy+(e.clientY-drag.startY);render()});document.addEventListener('pointerup',()=>drag=null);
+window.getPatternStudioState=()=>({
+ category:$('category').value, style:$('style').value, units:$('units').value,
+ measures:JSON.parse(JSON.stringify(measures)), pieces:JSON.parse(JSON.stringify(pieces)),
+ seamAllowance:$('sa').value, updatedAt:new Date().toISOString()
+});
+window.applyPatternStudioState=d=>{
+ if(!d||!d.category||!categories[d.category]) throw new Error('This cloud project has an unsupported garment category.');
+ $('category').value=d.category; fillStyles();
+ if(d.style && [...$('style').options].some(o=>o.value===d.style)) $('style').value=d.style;
+ if(d.units) $('units').value=d.units;
+ if(d.measures && typeof d.measures==='object') measures={...baseMeasures,...d.measures};
+ if(Array.isArray(d.pieces)) pieces=JSON.parse(JSON.stringify(d.pieces));
+ if(d.seamAllowance) $('sa').value=d.seamAllowance;
+ makeMeasurements(); selected=pieces.length?0:-1; render(); renderSewingGuide();
+};
 options();makeMeasurements();renderSewingGuide();generate();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
