@@ -104,7 +104,7 @@ function makeMeasurements(){let keys=Object.keys(measures);$('measurements').inn
 function options(){ $('category').innerHTML=Object.keys(categories).map(x=>`<option>${x}</option>`).join(''); fillStyles(); }
 function fillStyles(){let c=$('category').value;$('style').innerHTML=Object.keys(categories[c]).map(x=>`<option>${x}</option>`).join('');renderSewingGuide();}
 
-const sewingGuides ={
+const sewingGuides = {
   'Hoodies': {
     fabric: `French terry (250–350 GSM), cotton fleece (280–380 GSM), or loopback cotton. Use rib knit for cuffs and hems.`,
     notions: `Polyester thread, stretch needle, rib knit, drawcord, eyelets, and optional zipper.`,
@@ -248,9 +248,60 @@ const sewingGuides ={
     ]
   }
 };
-function renderSewingGuide(){const c=$('category').value,s=$('style').value,g=sewingGuides[c];if(!g)return;let extra='';if(c==='Hoodies'&&s==='Zip hoodie')extra='<p><b>Style note:</b> Insert and topstitch the zipper to stabilized center-front edges before attaching the hood. Add a zipper guard or facing if desired.</p>';if(c==='Hoodies'&&s==='Pullover hoodie')extra='<p><b>Style note:</b> Attach the kangaroo pocket to the front before closing shoulder and side seams.</p>';if(c==='Sweatshirts'&&s==='Cropped sweatshirt')extra='<p><b>Style note:</b> Confirm the cropped finished length on a toile; the hem band changes the final body length.</p>';if(c==='T-shirts'&&s==='Oversized tee')extra='<p><b>Style note:</b> Check shoulder drop, sleeve width and neck opening on a test garment. Oversized does not mean the neckline should gape.</p>';if(c==='T-shirts'&&s==='Cropped tee')extra='<p><b>Style note:</b> Mark the intended waist/ribcage hem position on the wearer before cutting final fabric.</p>';if(c==='Jeans')extra=`<p><b>Style note:</b> ${s==='Extra-baggy jeans'?'Use a drapier denim or size up in weight only after testing the leg volume.':'Check seated comfort, rise and knee placement on a toile.'} Use a denim needle and hammer or press thick intersections carefully.</p>`;if(c==='Hats')extra=`<p><b>Style note:</b> ${s==='Five-panel cap'?'Keep the front panel centered and check the panel seam lengths before sewing.':'Test crown depth and brim stiffness with scrap fabric and interfacing.'}</p>`;if(c==='Sports Jerseys')extra=`<p><b>Style note:</b> ${s==='Basketball jersey'?'This is sleeveless: finish both armholes with stretch binding.':'Match sleeve-cap notches and verify that the armhole and sleeve-cap seam lengths agree before sewing.'} Use a stretch stitch; a straight stitch can pop during play.</p>`;if(c==='Cardigans')extra='<p><b>Style note:</b> Knit fabrics can grow while sewing. Let the cut pieces rest flat, stabilize shoulders and test button-band stretch before finishing.</p>';if(c==='Trench Coats')extra='<p><b>Style note:</b> Make a fitting toile in a similar-weight woven. Check layering ease, sleeve mobility, collar roll, back vent and lining movement before cutting your shell fabric.</p>';if(c==='Undergarments'&&s==='Boxers')extra='<p><b>Style note:</b> Stabilize the fly opening and test the fly overlap before attaching the waistband.</p>';
-$('sewingGuide').innerHTML=`<p><b>Fabric suggestions</b><br>${g.fabric}</p><p><b>Notions & tools</b><br>${g.notions}</p>${extra}<details open><summary><b>Step-by-step sewing order</b></summary><ol>${g.steps.map(x=>`<li style="margin:7px 0">${x}</li>`).join('')}</ol></details><p class="warning">These are construction guides for the current starter blocks. Before cutting expensive fabric, sew a toile and verify fit, seam lengths, stretch direction and the pattern's actual piece shapes.</p>`;}
-function path(points){return 'M '+points.map(p=>p[0]+','+p[1]).join(' L ')+' Z'}
+
+function renderSewingGuide(){
+  const c=$('category').value;
+  const s=$('style').value;
+  const g=sewingGuides[c];
+  if(!g)return;
+
+  let extra='';
+
+  if(c==='Hoodies'&&s==='Zip hoodie')
+    extra=`<p><b>Style note:</b> Insert and topstitch the zipper to stabilized center-front edges before attaching the hood. Add a zipper guard or facing if desired.</p>`;
+
+  if(c==='Hoodies'&&s==='Pullover hoodie')
+    extra=`<p><b>Style note:</b> Attach the kangaroo pocket to the front before closing shoulder and side seams.</p>`;
+
+  if(c==='Sweatshirts'&&s==='Cropped sweatshirt')
+    extra=`<p><b>Style note:</b> Confirm the cropped finished length on a toile; the hem band changes the final body length.</p>`;
+
+  if(c==='T-shirts'&&s==='Oversized tee')
+    extra=`<p><b>Style note:</b> Check shoulder drop, sleeve width and neck opening on a test garment. Oversized does not mean the neckline should gape.</p>`;
+
+  if(c==='T-shirts'&&s==='Cropped tee')
+    extra=`<p><b>Style note:</b> Mark the intended waist/ribcage hem position on the wearer before cutting final fabric.</p>`;
+
+  if(c==='Jeans')
+    extra=`<p><b>Style note:</b> ${s==='Extra-baggy jeans'?'Use a drapier denim or test the leg volume carefully.':'Check seated comfort, rise and knee placement on a toile.'} Use a denim needle and press thick intersections carefully.</p>`;
+
+  if(c==='Hats')
+    extra=`<p><b>Style note:</b> ${s==='Five-panel cap'?'Keep the front panel centered and check panel seam lengths.':'Test crown depth and brim stiffness with scrap fabric and interfacing.'}</p>`;
+
+  if(c==='Sports Jerseys')
+    extra=`<p><b>Style note:</b> ${s==='Basketball jersey'?'Finish both armholes with stretch binding.':'Match sleeve-cap notches and verify seam lengths.'} Use a stretch stitch.</p>`;
+
+  if(c==='Cardigans')
+    extra=`<p><b>Style note:</b> Let knit pieces rest flat, stabilize shoulders and test button-band stretch before finishing.</p>`;
+
+  if(c==='Trench Coats')
+    extra=`<p><b>Style note:</b> Make a fitting toile in a similar-weight woven. Check layering ease, sleeve mobility, collar roll, back vent and lining movement.</p>`;
+
+  if(c==='Undergarments'&&s==='Boxers')
+    extra=`<p><b>Style note:</b> Stabilize the fly opening and test the fly overlap before attaching the waistband.</p>`;
+
+  $('sewingGuide').innerHTML=`
+    <p><b>Fabric suggestions</b><br>${g.fabric}</p>
+    <p><b>Notions & tools</b><br>${g.notions}</p>
+    ${extra}
+    <details open>
+      <summary><b>Step-by-step sewing order</b></summary>
+      <ol>${g.steps.map(x=>`<li style="margin:7px 0">${x}</li>`).join('')}</ol>
+    </details>
+    <p class="warning">These are construction guides for the current starter blocks. Sew a toile and verify fit, seam lengths, stretch direction and actual pattern shapes before cutting expensive fabric.</p>
+  `;
+}
+return 'M '+points.map(p=>p[0]+','+p[1]).join(' L ')+' Z'}
 function piece(name,w,h,kind='panel',opts={}){let pts;if(kind==='leg'){let flare=opts.flare||0, crotch=opts.crotch||w*.22;pts=[[0,0],[w,0],[w*.96+flare,h*.94],[w*.92+flare,h],[w*.48,h],[w*.42,h*.93],[crotch,h*.48],[w*.04,h*.42]];}else if(kind==='body'){pts=[[w*.16,0],[w*.84,0],[w,h*.12],[w*.96,h*.43],[w*.92,h],[w*.08,h],[w*.04,h*.43],[0,h*.12]];}else if(kind==='sleeve'){pts=[[w*.18,0],[w*.82,0],[w,h*.22],[w*.86,h],[w*.14,h],[0,h*.22]];}else if(kind==='hood'){pts=[[0,h*.12],[w*.18,0],[w*.72,h*.04],[w,h*.25],[w*.86,h*.75],[w*.58,h],[w*.16,h*.88]];}else if(kind==='curve'){pts=[[0,0],[w,0],[w*.92,h],[w*.08,h]];}else{pts=[[0,0],[w,0],[w,h],[0,h]];}return {name,w,h,pts,kind,scale:1,offsetX:0,offsetY:0};}
 function generate(){let c=$('category').value,s=$('style').value, chest=val('Chest'),waist=val('Waist'),hip=val('Hip'),body=val('Body'),inseam=val('Inseam'),out=val('Outseam'),thigh=val('Thigh'),head=val('Head');let list=[];const add=(n,w,h,k,o)=>list.push(piece(n,Math.max(4,w),Math.max(4,h),k,o));
 if(['Hoodies','Sweatshirts','T-shirts'].includes(c)){let ease=c==='T-shirts'?(s==='Oversized tee'?10:4):8;let bw=(chest+ease)/4, bh=body+(c==='Hoodies'?2:0);add('Front body',bw,bh,'body');add('Back body',bw,bh,'body');let sl=val('Sleeve');add('Sleeve',sl*.48,sl,'sleeve');if(c==='Hoodies'){add('Hood side',head*.55,head*.62,'hood');add('Kangaroo pocket',bw*.72,bh*.28);add('Cuff',val('Bicep')*.52,3);add('Bottom band',bw*2,3);}else if(c==='Sweatshirts'){add('Neckband',Math.PI*16,2.5);add('Cuff',val('Bicep')*.52,3);add('Bottom band',bw*2,3);}else add('Neckband',Math.PI*16,1.5);
