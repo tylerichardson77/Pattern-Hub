@@ -103,17 +103,150 @@ function unit(){return $('units').value} function cv(v){return unit()==='cm'?v*2
 function makeMeasurements(){let keys=Object.keys(measures);$('measurements').innerHTML='';keys.forEach(k=>{let shown=unit()==='cm'?measures[k]*2.54:measures[k];let d=document.createElement('div');d.className='field';d.innerHTML=`<label>${k} <span class="tag">${unit()}</span></label><input type="number" step="${unit()==='cm'?'0.5':'0.25'}" data-m="${k}" value="${shown.toFixed(2)}">`;$('measurements').append(d)});$('measurements').querySelectorAll('input').forEach(i=>i.onchange=()=>{let n=+i.value;if(n>0)measures[i.dataset.m]=unit()==='cm'?n/2.54:n;});}
 function options(){ $('category').innerHTML=Object.keys(categories).map(x=>`<option>${x}</option>`).join(''); fillStyles(); }
 function fillStyles(){let c=$('category').value;$('style').innerHTML=Object.keys(categories[c]).map(x=>`<option>${x}</option>`).join('');renderSewingGuide();}
-const sewingGuides={
-'Hoodies':{fabric:'Medium-to-heavy French terry (250–350 GSM) for a classic hoodie; cotton/poly fleece (280–380 GSM) for warmth; loopback cotton for a lighter premium feel. Use 1×1 or 2×2 rib knit for cuffs and hem. Optional: jersey or lightweight French terry for pocket lining.',notions:'Matching polyester thread, ballpoint/stretch needle (75/11 or 90/14), rib knit, drawcord, eyelets or grommets, zipper for zip style, fusible stay tape at shoulder seams.',steps:['Prewash and dry fabric as you intend to launder the finished hoodie. Check stretch direction and place the greatest crosswise stretch around the body.','Transfer all notches, pocket placement, grainlines and markings. Cut mirrored front/back pieces, sleeves, hood, pocket, cuffs and hem band.','If making the kangaroo pocket, finish its top edge, turn and press the remaining edges, then topstitch it to the front body at the marked position before joining the body.','Join front and back at the shoulder seams. Finish or press seams as appropriate for the fabric. Stabilize shoulders with clear elastic or stay tape if the knit is very stretchy.','Prepare the hood: join hood sections at the center seam if the design uses two sides, finish the face opening, then attach the hood to the neckline, matching center back and shoulder points. For a drawcord, make and reinforce eyelets before joining the hood.','Sew sleeve seams, then set sleeves into the armholes matching notches and easing only where needed. Close side seams and sleeve seams in one continuous seam if the pattern allows.','Join cuff and hem-band short ends into loops, fold lengthwise, quarter-mark, and attach with even stretch. The band is usually shorter than its opening; stretch the band, not the garment.','Finish raw edges, press gently, add drawcord, and check that the hood, cuffs and hem sit evenly.']},
-'Sweatshirts':{fabric:'French terry (220–320 GSM) for a breathable sweatshirt; brushed-back fleece (260–360 GSM) for a warmer version. Use rib knit for neckband, cuffs and hem.',notions:'Ballpoint or stretch needle, polyester thread, rib knit, optional clear elastic or shoulder tape.',steps:['Prewash fabric and rib knit. Cut front, back, sleeves, neckband, cuffs and hem band, keeping the stretch direction around the body.','Stay-stitch or stabilize shoulder seams if the fabric is loose or very stretchy. Sew front to back at shoulders.','Join sleeve seams and set sleeves into armholes, matching front/back notches. Avoid stretching the armhole edge.','Sew side seams and sleeve seams, matching underarm points.','Join neckband ends into a loop, fold lengthwise, quarter-mark both neck and band, then sew while gently stretching the band evenly.','Attach cuffs and hem band the same way. Use a stretch stitch, narrow zigzag or coverstitch.','Press seams without flattening the knit texture; test recovery and neckline stretch before wearing.']},
-'T-shirts':{fabric:'Cotton jersey (150–200 GSM) for everyday tees; cotton/modal or bamboo jersey for a softer drape; heavier 220–260 GSM jersey for structured oversized tees. Neckband should be a stable rib knit or self-fabric with good recovery.',notions:'Ballpoint/stretch needle, polyester thread, twin needle or coverstitch machine for hems, optional clear elastic at shoulders.',steps:['Prewash jersey. Identify the direction of greatest stretch and keep it running around the body. Cut front, back, sleeves and neckband.','Sew shoulder seams, stabilizing them with clear elastic if needed.','Prepare the neckband as a loop. Quarter-mark the band and neckline, then attach with the band slightly stretched. Test the band length on a scrap first.','Set in sleeves flat before closing side seams, matching sleeve and armhole notches.','Sew each side seam from sleeve hem to shirt hem, matching underarm seams.','Turn sleeve and body hems and stitch with a twin needle, coverstitch or stretch stitch.','Press with low heat and check that hems and neckline recover without rippling. For oversized or cropped styles, verify finished length before hemming.']},
-'Jeans':{fabric:'Denim (9–12 oz) for everyday jeans; 12–14 oz for sturdy workwear; lighter 7–9 oz denim for softer drape. Use pocketing cotton for pocket bags and a firm cotton twill for waistband/interfacing.',notions:'Jeans/topstitch thread, regular and topstitch needles (90/14–100/16 as fabric requires), zipper, jeans button, rivets if desired, fusible waistband interfacing, belt-loop fabric.',steps:['Prewash denim at least once, preferably twice if shrinkage is a concern. Cut mirrored fronts and backs, pocket bags, facings, fly pieces, waistband and belt loops. Transfer all pocket, fly and balance marks.','Construct front pockets: sew pocket facing to pocket opening, clip curves without cutting stitching, understitch if suitable, turn and press. Attach pocket bags and secure their edges to the front.','Make and attach the fly extension and fly shield. Install the zipper using a jeans-fly sequence, keeping the center-front edges aligned and the zipper tape clear of the stitching line.','Sew back pockets, press their edges, topstitch, then place symmetrically on the back legs and stitch securely.','Join each front leg to its matching back leg at the inseam. Press seams open or toward the back and topstitch if desired.','Sew the crotch seam, reinforcing the curve with a second row of stitching. Match inseam intersections carefully.','Close the outer leg seams. Check leg twist and compare both inseams before proceeding.','Interface the waistband if needed, join short ends, attach to the waist matching center front, center back and side seams. Add buttonhole and button after checking fit.','Make belt loops, fold and topstitch them, then secure at waistband. Hem both legs to equal finished length and add bar tacks at stress points.']},
-'Sweatpants':{fabric:'French terry (230–330 GSM) for structured joggers; cotton/poly fleece (260–360 GSM) for warmth; loopback jersey for lighter pants. Use rib knit for cuffs and a stable waistband fabric.',notions:'Elastic (typically 1–2 in wide), drawcord, eyelets/grommets if desired, ballpoint needle, polyester thread, pocketing jersey or lightweight cotton.',steps:['Prewash fabric. Cut mirrored front and back legs, pocket bags, waistband and cuffs. Transfer pocket openings and notches.','Construct front pockets first: sew pocket bags to the pocket openings, clip curves, understitch if useful, turn and topstitch. Secure pocket bags to the leg panels.','Sew front legs together at the front rise and back legs together at the back rise. Reinforce the crotch curve.','Join front and back at the inseams, matching crotch intersections. Then sew outer leg seams and press.','Make the waistband casing: join short ends, fold as drafted, leave an opening for elastic/drawcord, and attach to the waist. Add eyelets before closing the casing if using them.','Thread elastic through the casing, overlap and securely stitch ends, then close the opening. Add drawcord.','Join cuff short ends, fold lengthwise and quarter-mark. Attach cuffs with even distribution, stretching the cuff to fit. Hem instead if the style has no cuff.','Try on and check rise, pocket placement, waistband comfort and leg length before final topstitching.']},
-'Hats':{fabric:'Five- or six-panel caps: cotton twill, canvas, denim or corduroy (roughly 7–12 oz); use lightweight cotton for lining and a firm woven fusible or sew-in interfacing for the front panels. Bucket hats: cotton poplin, twill, denim or lightweight canvas. Use brim interfacing matched to desired stiffness.',notions:'Heavy-duty or size 90/14 needle for layered fabrics, polyester thread, cap eyelets or ventilation grommets, adjustable strap/buckle or elastic as designed, sweatband tape, brim insert/interfacing, optional top button.',steps:['Prewash shell and lining fabrics. Fuse interfacing to the specified crown/front and brim pieces, testing heat and adhesion on a scrap.','For a five-panel cap, join the front panel to each side panel, then attach the back panel. Match center points and notches; press seams open or to one side and topstitch if desired. For a six-panel cap, join panels in pairs and then join the pairs, keeping the crown seams balanced.','Attach the top panel or crown insert, matching center front, center back and quarter marks. Clip or grade seam allowances where needed, without cutting the stitching.','Construct the brim: sew upper and under brim pieces right sides together around the outer curved edge, turn, press and insert the stiffener if the design uses one. Edge-stitch rows to shape it.','Prepare the sweatband and any back opening, strap, buckle or elastic before attaching the brim.','Baste the brim to the lower front edge of the crown, matching center and quarter marks. Attach the sweatband over the inside seam to enclose raw edges.','Add eyelets, top button and closure hardware. For a bucket hat, join crown to side band, attach brim, then finish the outer brim edge with multiple rows of stitching.','Check crown symmetry, brim curve and head opening. Test the finished hat on the intended head size before producing multiples.']},
-'Sports Jerseys':{fabric:'Basketball: polyester birdseye mesh or athletic mesh (about 140–200 GSM), with tricot or smooth interlock for side panels. Football: durable polyester double-knit or athletic mesh (roughly 180–240 GSM), with stretch mesh inserts where appropriate. Soccer: lightweight moisture-wicking polyester interlock or micro-mesh (about 130–170 GSM). Use rib knit or self-fabric with recovery for neck and armhole bindings.',notions:'Polyester thread, stretch/ballpoint needle, stretch stitch or overlocker, coverstitch for hems, clear elastic for shoulder seams if needed, heat-transfer vinyl or sublimation-compatible fabric for graphics.',steps:['Prewash only as recommended by the fabric supplier; many performance fabrics should be cool-washed and not exposed to high heat. Cut front, back, sleeves, yokes, side panels, bindings and cuffs with stretch direction around the body.','For basketball jerseys, sew side panels to front and back body pieces first, then join shoulder seams. Prepare armhole and neck bindings as loops or folded strips, quarter-mark, and attach evenly without stretching the body edge.','For football jerseys, attach front and back yokes to their matching body panels, matching center and shoulder marks. Sew shoulder seams, then attach sleeves using the notches and close side/sleeve seams. Reinforce high-stress shoulder and underarm seams.','For soccer jerseys, join shoulder seams, set sleeves into armholes, then close side seams and sleeve seams. Add side inserts before closing the long side seams if the pattern is designed that way.','Join collar or neckband ends, fold if required, quarter-mark and attach. Keep the neckline smooth and avoid stretching it out. Add sleeve cuffs or finish sleeve hems as designed.','Hem the bottom with a coverstitch or stretch stitch. Add graphics only after confirming the fabric and transfer method are compatible; test on a scrap to avoid scorching or poor adhesion.','Check movement through shoulders and arms, seam stretch, neckline recovery and opacity under bright light. For mesh, consider a lining or modesty panel where needed.']},
-'Cardigans':{fabric:'Cotton, merino or wool-blend jersey for a soft knit cardigan; French terry or sweatshirt fleece for a casual structured version; ponte or stable sweater knit for a cleaner silhouette. Choose rib knit for cuffs and bands, or self-fabric with good recovery.',notions:'Matching polyester thread, ballpoint/stretch needle, optional lightweight knit interfacing for button bands, buttons, buttonhole stabilizer, clear elastic or stay tape for shoulders, optional patch-pocket lining.',steps:['Prewash or steam the fabric according to its fiber content and care instructions. Let knitted fabric rest flat before cutting.','Cut mirrored left and right fronts, back, sleeves, neck band, cuffs, hem band and pockets. Mark shoulder points, center front, pocket placement and all notches.','If adding patch pockets, finish the pocket top edge, turn and press remaining edges, then stitch pockets to the fronts while they are still flat.','Join front shoulders to the back shoulders. Stabilize shoulder seams with clear elastic or stay tape if the knit grows easily.','Sew sleeve seams, then attach sleeves to the open armholes matching shoulder and underarm notches. Avoid stretching the body edges.','Close side seams and sleeve seams, matching underarm points. Finish seams with an overlocker or a narrow zigzag/stretch stitch.','Join neck band or front band sections as needed. Quarter-mark band and garment edge, then attach with even tension. For button-front styles, stabilize the button band and mark button/buttonhole spacing before sewing.','Attach cuffs and hem band, or turn and stitch hems if the design uses a clean folded finish. Add buttons and buttonholes, press lightly, and check that fronts hang evenly.']},
-'Trench Coats':{fabric:'Cotton gabardine (about 220–320 GSM), cotton twill, water-resistant cotton blend or technical rainwear woven for the shell. Use a smooth lining such as Bemberg-style cupro, viscose or polyester lining. Choose lightweight coat-weight interfacing for collar, facings and button areas; optional undercollar felt.',notions:'Coat-weight thread, universal or microtex needle (80/12–100/16 to suit shell), lining fabric, fusible or sew-in interfacing, buttons, belt buckle, D-rings if desired, shoulder pads if designed, sleeve-head roll, optional water-resistant seam tape.',steps:['Pre-shrink or prepare shell and lining fabrics according to supplier instructions. Test pressing temperature, interfacing adhesion and water-repellent finish on scraps.','Cut mirrored fronts, back, sleeves, collar and undercollar, facings, yokes or storm flaps, pocket pieces, belt, loops and tabs. Transfer balance marks, button positions, vent marks and grainlines.','Fuse or baste interfacing to the specified collar, facings, front edges, belt and reinforcement areas. Keep the shell grain straight and avoid stretching bias edges.','Construct pockets and pocket welts on the front panels before assembling the coat body. Reinforce welt ends and secure pocket bags neatly.','Assemble front and back yokes or storm flaps as applicable. Understitch or topstitch edges as specified, then attach them to the body panels with clean enclosed seams.','Join shoulder seams and side seams. Construct the back vent or kick pleat, securing the vent overlap and lining allowance so it moves freely.','Build the collar by sewing upper collar to undercollar, grading and clipping curves, turning and pressing carefully. Attach collar to neckline, matching center back and break points.','Set sleeves into armholes, matching front/back notches and easing the sleeve cap without puckers. Sew sleeve seams and attach cuff straps or tabs if included.','Assemble lining separately, leaving the required turning opening and movement ease at the back pleat. Attach lining to facings, neckline and sleeve hems, then close the turning opening.','Hem coat and sleeves, add buttons, belt loops, belt and buckle. Press with a cloth and tailor’s ham where needed. Check balance, sleeve mobility, lining ease and belt placement on a toile before final fabric.']},
-'Undergarments':{fabric:'Boxer briefs and briefs: cotton/spandex jersey (about 180–220 GSM), modal/spandex or bamboo/spandex with strong recovery. Boxers: lightweight cotton poplin or woven cotton. Use soft elastic and breathable gusset lining.',notions:'Stretch/ballpoint needle, fine polyester thread, soft plush-back waistband elastic or enclosed elastic, narrow elastic for leg openings if desired, stretch stitch or overlocker.',steps:['Prewash fabric and test stretch recovery. Cut front, back, gusset, fly and bands with the greatest stretch running around the body.','For boxer briefs or briefs, sew the gusset to the front and back using the pattern’s specified sandwich method, keeping right sides and seam allowances correctly oriented. Trim bulky allowances and finish with an overlocker or zigzag.','Join front and back at the side seams. For boxers, construct the fly overlap and reinforce the opening before joining the inseams.','Sew inseams or crotch seams, matching all intersections carefully. Stretch garments need smooth, low-bulk seams that will not rub.','Measure elastic against the body or pattern instructions, overlap ends and stitch securely. Divide elastic and garment opening into quarters, then attach evenly. For enclosed waistbands, form the casing and insert elastic before closing.','Attach leg bands or elastic with even tension, avoiding stretched or wavy edges.','Finish all seams, remove loose threads and check that the gusset lies flat and elastic is comfortable. Wash once and recheck recovery before making multiples.']}
+
+const sewingGuides = {
+  'Hoodies': {
+    fabric: `French terry (250–350 GSM), cotton fleece (280–380 GSM), or loopback cotton. Use rib knit for cuffs and hems.`,
+    notions: `Polyester thread, stretch needle, rib knit, drawcord, eyelets, and optional zipper.`,
+    steps: [
+      `Prewash fabric and identify stretch direction.`,
+      `Cut front, back, sleeves, hood, pocket, cuffs and hem band.`,
+      `Finish and attach kangaroo pocket before joining body panels.`,
+      `Join shoulder seams and stabilize if necessary.`,
+      `Assemble hood and attach to neckline.`,
+      `Sew sleeves and close side seams.`,
+      `Attach cuffs and bottom band.`,
+      `Finish edges and install drawcord.`
+    ]
+  },
+  'Sweatshirts': {
+    fabric: `French terry (220–320 GSM), brushed fleece (260–360 GSM), or cotton sweatshirt fabric.`,
+    notions: `Stretch needle, polyester thread, rib knit and optional shoulder tape.`,
+    steps: [
+      `Prewash fabric and rib knit.`,
+      `Cut front, back, sleeves, neckband, cuffs and hem.`,
+      `Join shoulder seams.`,
+      `Sew sleeves and attach to armholes.`,
+      `Close side seams.`,
+      `Attach neckband, cuffs and hem band.`,
+      `Finish with stretch stitching and press carefully.`
+    ]
+  },
+  'T-shirts': {
+    fabric: `Cotton jersey (150–200 GSM), modal jersey, bamboo jersey or heavyweight jersey.`,
+    notions: `Ballpoint needle, polyester thread and twin needle or coverstitch.`,
+    steps: [
+      `Prewash jersey and identify stretch direction.`,
+      `Cut front, back, sleeves and neckband.`,
+      `Join shoulder seams.`,
+      `Prepare and attach neckband.`,
+      `Attach sleeves.`,
+      `Close side seams.`,
+      `Hem sleeves and body.`,
+      `Press and check neckline recovery.`
+    ]
+  },
+  'Jeans': {
+    fabric: `Denim (9–14 oz), with cotton pocketing and firm waistband interfacing.`,
+    notions: `Jeans needle, topstitch thread, zipper, button, rivets and interfacing.`,
+    steps: [
+      `Prewash denim and cut all pattern pieces.`,
+      `Construct front pockets and pocket bags.`,
+      `Assemble fly extension and zipper.`,
+      `Attach back patch pockets.`,
+      `Join front and back legs at inseams.`,
+      `Sew crotch and outer leg seams.`,
+      `Construct and attach waistband.`,
+      `Add belt loops, button and hem.`,
+      `Reinforce stress points with bar tacks.`
+    ]
+  },
+  'Sweatpants': {
+    fabric: `French terry (230–330 GSM), fleece or loopback jersey.`,
+    notions: `Elastic, drawcord, eyelets, stretch needle and pocketing fabric.`,
+    steps: [
+      `Prewash and cut front and back legs.`,
+      `Cut pockets, waistband and cuffs.`,
+      `Construct front pockets.`,
+      `Sew front and back rise seams.`,
+      `Join inseams and outer leg seams.`,
+      `Construct waistband casing.`,
+      `Insert elastic and drawcord.`,
+      `Attach cuffs or hem legs.`,
+      `Check rise, comfort and leg length.`
+    ]
+  },
+  'Hats': {
+    fabric: `Cotton twill, canvas, denim, corduroy or cotton poplin.`,
+    notions: `Heavy-duty needle, interfacing, sweatband, brim insert and closure hardware.`,
+    steps: [
+      `Cut crown, brim, lining and interfacing.`,
+      `Apply interfacing to required panels.`,
+      `Join crown panels and match notches.`,
+      `Assemble and shape brim.`,
+      `Attach brim to crown.`,
+      `Install sweatband and closure.`,
+      `Finish top button and ventilation eyelets.`,
+      `Check symmetry and head fit.`
+    ]
+  },
+  'Sports Jerseys': {
+    fabric: `Polyester athletic mesh, birdseye mesh or moisture-wicking interlock.`,
+    notions: `Stretch needle, polyester thread, binding and optional transfer graphics.`,
+    steps: [
+      `Cut front, back, sleeves and side panels.`,
+      `Join shoulder seams.`,
+      `Attach side panels.`,
+      `Attach sleeves where applicable.`,
+      `Construct neckline and armhole bindings.`,
+      `Close side seams.`,
+      `Hem sleeves and bottom.`,
+      `Check mobility and seam stretch.`
+    ]
+  },
+  'Cardigans': {
+    fabric: `Cotton jersey, merino knit, sweater knit, ponte or French terry.`,
+    notions: `Stretch needle, polyester thread, buttons and optional knit interfacing.`,
+    steps: [
+      `Cut front panels, back, sleeves and bands.`,
+      `Construct and attach patch pockets.`,
+      `Join shoulder seams.`,
+      `Attach sleeves.`,
+      `Close side seams.`,
+      `Construct and attach front and neck bands.`,
+      `Attach cuffs and hem band.`,
+      `Install buttons and buttonholes if required.`
+    ]
+  },
+  'Trench Coats': {
+    fabric: `Cotton gabardine, cotton twill, water-resistant woven fabric and lining.`,
+    notions: `Universal needle, coat thread, interfacing, buttons, belt buckle and lining.`,
+    steps: [
+      `Cut shell, lining, collar, sleeves and accessories.`,
+      `Apply interfacing to collar and facings.`,
+      `Construct pockets and pocket welts.`,
+      `Assemble front and back panels.`,
+      `Construct storm flaps and back vent.`,
+      `Build and attach collar.`,
+      `Set sleeves and close seams.`,
+      `Construct and attach lining.`,
+      `Finish hem, belt, tabs and buttons.`
+    ]
+  },
+  'Undergarments': {
+    fabric: `Cotton-spandex jersey, modal-spandex, bamboo-spandex or lightweight woven cotton.`,
+    notions: `Stretch needle, soft elastic, polyester thread and optional gusset lining.`,
+    steps: [
+      `Prewash fabric and check stretch recovery.`,
+      `Cut front, back, gusset and waistband.`,
+      `Assemble gusset and front/back panels.`,
+      `Join side seams and crotch seams.`,
+      `Construct fly for boxer styles.`,
+      `Prepare and attach waistband elastic.`,
+      `Finish leg openings.`,
+      `Check comfort and seam durability.`
+    ]
+  }
 };
 function renderSewingGuide(){const c=$('category').value,s=$('style').value,g=sewingGuides[c];if(!g)return;let extra='';if(c==='Hoodies'&&s==='Zip hoodie')extra='<p><b>Style note:</b> Insert and topstitch the zipper to stabilized center-front edges before attaching the hood. Add a zipper guard or facing if desired.</p>';if(c==='Hoodies'&&s==='Pullover hoodie')extra='<p><b>Style note:</b> Attach the kangaroo pocket to the front before closing shoulder and side seams.</p>';if(c==='Sweatshirts'&&s==='Cropped sweatshirt')extra='<p><b>Style note:</b> Confirm the cropped finished length on a toile; the hem band changes the final body length.</p>';if(c==='T-shirts'&&s==='Oversized tee')extra='<p><b>Style note:</b> Check shoulder drop, sleeve width and neck opening on a test garment. Oversized does not mean the neckline should gape.</p>';if(c==='T-shirts'&&s==='Cropped tee')extra='<p><b>Style note:</b> Mark the intended waist/ribcage hem position on the wearer before cutting final fabric.</p>';if(c==='Jeans')extra=`<p><b>Style note:</b> ${s==='Extra-baggy jeans'?'Use a drapier denim or size up in weight only after testing the leg volume.':'Check seated comfort, rise and knee placement on a toile.'} Use a denim needle and hammer or press thick intersections carefully.</p>`;if(c==='Hats')extra=`<p><b>Style note:</b> ${s==='Five-panel cap'?'Keep the front panel centered and check the panel seam lengths before sewing.':'Test crown depth and brim stiffness with scrap fabric and interfacing.'}</p>`;if(c==='Sports Jerseys')extra=`<p><b>Style note:</b> ${s==='Basketball jersey'?'This is sleeveless: finish both armholes with stretch binding.':'Match sleeve-cap notches and verify that the armhole and sleeve-cap seam lengths agree before sewing.'} Use a stretch stitch; a straight stitch can pop during play.</p>`;if(c==='Cardigans')extra='<p><b>Style note:</b> Knit fabrics can grow while sewing. Let the cut pieces rest flat, stabilize shoulders and test button-band stretch before finishing.</p>';if(c==='Trench Coats')extra='<p><b>Style note:</b> Make a fitting toile in a similar-weight woven. Check layering ease, sleeve mobility, collar roll, back vent and lining movement before cutting your shell fabric.</p>';if(c==='Undergarments'&&s==='Boxers')extra='<p><b>Style note:</b> Stabilize the fly opening and test the fly overlap before attaching the waistband.</p>';
 $('sewingGuide').innerHTML=`<p><b>Fabric suggestions</b><br>${g.fabric}</p><p><b>Notions & tools</b><br>${g.notions}</p>${extra}<details open><summary><b>Step-by-step sewing order</b></summary><ol>${g.steps.map(x=>`<li style="margin:7px 0">${x}</li>`).join('')}</ol></details><p class="warning">These are construction guides for the current starter blocks. Before cutting expensive fabric, sew a toile and verify fit, seam lengths, stretch direction and the pattern's actual piece shapes.</p>`;}
