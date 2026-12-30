@@ -104,7 +104,7 @@ function makeMeasurements(){let keys=Object.keys(measures);$('measurements').inn
 function options(){ $('category').innerHTML=Object.keys(categories).map(x=>`<option>${x}</option>`).join(''); fillStyles(); }
 function fillStyles(){let c=$('category').value;$('style').innerHTML=Object.keys(categories[c]).map(x=>`<option>${x}</option>`).join('');renderSewingGuide();}
 
-const sewingGuides = {
+const sewingGuides ={
   'Hoodies': {
     fabric: `French terry (250–350 GSM), cotton fleece (280–380 GSM), or loopback cotton. Use rib knit for cuffs and hems.`,
     notions: `Polyester thread, stretch needle, rib knit, drawcord, eyelets, and optional zipper.`,
